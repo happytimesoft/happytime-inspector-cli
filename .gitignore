@@ -1,7 +1,7 @@
 # Build output
 dist/
-hti
-hti.exe
+/hti
+/hti.exe
 
 # Go
 *.test
