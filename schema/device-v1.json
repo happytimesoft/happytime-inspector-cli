@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.happytimesoft.com/schema/inspector/device-v1.json",
+  "title": "Happytime Inspector device result",
+  "description": "Stable contract shared by the CLI, local API, MCP server, and report renderer. Breaking changes require a new schema version.",
+  "type": "object",
+  "required": ["schema", "host", "streams", "findings", "verdict"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "htinspector.device/v1"
+    },
+    "host": {
+      "type": "string",
+      "minLength": 1,
+      "description": "IPv4, IPv6, or hostname used to reach the device."
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "description": "ONVIF service port. Together with host it identifies the device."
+    },
+    "endpoint": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Display form of host:port, used by the report and UI."
+    },
+    "identity": {
+      "$ref": "#/$defs/identity"
+    },
+    "onvif": {
+      "$ref": "#/$defs/onvif"
+    },
+    "streams": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/stream" }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence" }
+    },
+    "verdict": {
+      "$ref": "#/$defs/verdict"
+    },
+    "meta": {
+      "$ref": "#/$defs/meta"
+    }
+  },
+  "$defs": {
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vendor": { "type": "string" },
+        "model": { "type": "string" },
+        "firmware": { "type": "string" },
+        "serial": { "type": "string" },
+        "hardwareId": { "type": "string" },
+        "mac": {
+          "type": "string",
+          "pattern": "^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token"],
+      "properties": {
+        "token": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "encoding": { "$ref": "#/$defs/encoding" },
+        "width": { "type": "integer", "minimum": 0 },
+        "height": { "type": "integer", "minimum": 0 },
+        "fps": { "type": "number", "minimum": 0 },
+        "bitrateKbps": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "onvif": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profiles": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/profile" }
+        },
+        "ptz": { "type": "boolean" },
+        "events": { "type": "boolean" },
+        "analytics": { "type": "boolean" },
+        "https": { "type": "boolean" },
+        "auth": { "$ref": "#/$defs/auth" },
+        "clockSkewSeconds": {
+          "type": "number",
+          "description": "Absolute difference between device and host clocks, in seconds."
+        }
+      }
+    },
+    "stream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict"],
+      "properties": {
+        "profile": { "type": "string" },
+        "url": {
+          "type": "string",
+          "description": "RTSP URL with credentials redacted."
+        },
+        "transport": { "$ref": "#/$defs/transport" },
+        "codec": { "$ref": "#/$defs/encoding" },
+        "width": { "type": "integer", "minimum": 0 },
+        "height": { "type": "integer", "minimum": 0 },
+        "fps": { "type": "number", "minimum": 0 },
+        "bitrateKbps": { "type": "integer", "minimum": 0 },
+        "firstFrameMs": { "type": "integer", "minimum": 0 },
+        "packetLossPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "jitterMs": { "type": "number", "minimum": 0 },
+        "durationSeconds": { "type": "integer", "minimum": 0 },
+        "verdict": { "$ref": "#/$defs/verdict" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "code"],
+      "properties": {
+        "level": { "$ref": "#/$defs/level" },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "description": "Stable code. Localized title and advice live in i18n/*.json."
+        },
+        "message": {
+          "type": "string",
+          "description": "Optional runtime detail, may contain measured values."
+        },
+        "evidenceRef": {
+          "type": "string",
+          "description": "Optional id of an item in the evidence array."
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "content"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": ["sdp", "rtsp", "onvif", "log"]
+        },
+        "content": {
+          "type": "string",
+          "description": "Redacted raw exchange. Never contains credentials."
+        }
+      }
+    },
+    "level": {
+      "type": "string",
+      "enum": ["info", "warn", "critical"]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "warn", "fail"]
+    },
+    "encoding": {
+      "type": "string",
+      "enum": ["H264", "H265", "MJPEG", "MPEG4", "AV1", "UNKNOWN"]
+    },
+    "auth": {
+      "type": "string",
+      "enum": ["none", "basic", "digest", "both", "unknown"]
+    },
+    "transport": {
+      "type": "string",
+      "enum": ["tcp", "udp", "multicast", "http", "unknown"]
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scannedAt": { "type": "string", "format": "date-time" },
+        "toolVersion": { "type": "string" },
+        "licenseId": { "type": "string" },
+        "lang": {
+          "type": "string",
+          "enum": ["en-US", "zh-CN"]
+        },
+        "demo": {
+          "type": "boolean",
+          "description": "True when the result comes from the built-in demo devices."
+        }
+      }
+    }
+  }
+}

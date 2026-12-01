@@ -1,0 +1,94 @@
+openapi: 3.0.3
+info:
+  title: Happytime Inspector local API
+  version: "1"
+  description: Local API exposed by `htinspector serve` on 127.0.0.1:8787.
+servers:
+  - url: http://127.0.0.1:8787
+paths:
+  /api/status:
+    get:
+      summary: Engine status
+      responses:
+        "200":
+          description: Engine version, edition, API version, and links
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version: { type: string }
+                  edition: { type: string, example: free }
+                  apiVersion: { type: integer, example: 1 }
+                  sdk: { type: boolean }
+                  links:
+                    type: object
+                    additionalProperties: { type: string }
+  /api/scan:
+    post:
+      summary: Discover devices and measure streams
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanRequest"
+      responses:
+        "200":
+          description: Scan document (`htinspector.scan/v1`)
+          content:
+            application/json:
+              schema:
+                type: object
+        "500":
+          description: Engine error
+  /api/report:
+    post:
+      summary: Render an acceptance report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scan]
+              properties:
+                scan: { type: object }
+                project: { type: string }
+                site: { type: string }
+                engineer: { type: string }
+                lang: { type: string, enum: [en-US, zh-CN] }
+      responses:
+        "200":
+          description: Report URLs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  html: { type: string }
+                  pdf: { type: string }
+                  warning: { type: string }
+        "500":
+          description: Render error
+components:
+  schemas:
+    ScanRequest:
+      type: object
+      properties:
+        host: { type: string }
+        port: { type: integer, default: 80 }
+        https: { type: boolean }
+        interface: { type: string }
+        user: { type: string }
+        pass: { type: string }
+        rtspUser: { type: string }
+        rtspPass: { type: string }
+        profile: { type: string }
+        lang: { type: string }
+        timeout: { type: integer, default: 5 }
+        duration: { type: integer, default: 5 }
+        jobs: { type: integer, default: 8 }
+        udp: { type: boolean }
+        streamProbe: { type: boolean }
+        probe: { type: boolean }

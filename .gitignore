@@ -1,0 +1,13 @@
+# Build output
+dist/
+hti
+hti.exe
+
+# Go
+*.test
+*.out
+coverage.txt
+
+# OS
+.DS_Store
+Thumbs.db
