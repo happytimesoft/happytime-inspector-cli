@@ -30,7 +30,7 @@ jobs:
             goos: darwin
             goarch: arm64
             output: hti-darwin-arm64
-          - os: macos-13
+          - os: macos-latest
             goos: darwin
             goarch: amd64
             output: hti-darwin-amd64
@@ -50,7 +50,9 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: "0"
-        run: go build -trimpath -ldflags "-s -w" -o "dist/${{ matrix.output }}" ./cmd/hti
+        run: |
+          mkdir -p dist
+          go build -trimpath -ldflags "-s -w" -o "dist/${{ matrix.output }}" ./cmd/hti
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.output }}
